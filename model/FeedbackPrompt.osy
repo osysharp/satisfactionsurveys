@@ -15,15 +15,15 @@ public component FeedbackPrompt(Guid about) {
   FeedbackView? view = null;
   string problem = "";
   on mount {
-    try { view = MyFeedback(about); } catch (Exception ex) { problem = ex.Message; }
+    try { view = FeedbackAsk.Mine(about); } catch (Exception ex) { problem = ex.Message; }
   }
   action Rate(FeedbackRating rating) {
     problem = "";
-    try { view = AnswerMyFeedback(view!.Ask, rating, view!.Comment); } catch (Exception ex) { problem = ex.Message; }
+    try { view = FeedbackAsk.AnswerMine(view!.Ask, rating, view!.Comment); } catch (Exception ex) { problem = ex.Message; }
   }
   action Say(string comment) {
     problem = "";
-    try { view = AnswerMyFeedback(view!.Ask, view!.Rating ?? FeedbackRating.Good, comment); } catch (Exception ex) { problem = ex.Message; }
+    try { view = FeedbackAsk.AnswerMine(view!.Ask, view!.Rating ?? FeedbackRating.Good, comment); } catch (Exception ex) { problem = ex.Message; }
   }
   render {
     if (view != null) { FeedbackCard(view!, Rate, Say, problem); }
@@ -31,7 +31,7 @@ public component FeedbackPrompt(Guid about) {
 }
 
 /// The page a mailed link opens: the question, for somebody who is not signed in. An app takes it over by name to put
-/// it in its own frame — `component FeedbackByLinkPage(FeedbackLink link) { render { FeedbackByLink(link, ""); } }` under
+/// it in its own frame — `component FeedbackByLinkPage(FeedbackLink link) { render { FeedbackByLinkPanel(link, ""); } }` under
 /// its `[Layout]`.
 [Route("/feedback/{link}")] [AllowAnonymous] [Render(CSR)] [Title("How did we do?")]
 public component FeedbackByLinkPage(FeedbackLink link) {
@@ -52,18 +52,18 @@ public component FeedbackByLinkPanel(FeedbackLink link, string choice = "", bool
   string problem = "";
   on mount {
     try {
-      view = FeedbackByLink(link);
+      view = FeedbackAsk.ByLink(link);
       var chosen = ChoiceNamed(choice);
-      if (chosen != null && view!.Stage == FeedbackStage.Open) { view = AnswerFeedbackByLink(link, chosen!.Value, ""); }
+      if (chosen != null && view!.Stage == FeedbackStage.Open) { view = FeedbackAsk.AnswerByLink(link, chosen!.Value, ""); }
     } catch (Exception ex) { problem = ex.Message; }
   }
   action Rate(FeedbackRating rating) {
     problem = "";
-    try { view = AnswerFeedbackByLink(link, rating, view!.Comment); } catch (Exception ex) { problem = ex.Message; }
+    try { view = FeedbackAsk.AnswerByLink(link, rating, view!.Comment); } catch (Exception ex) { problem = ex.Message; }
   }
   action Say(string comment) {
     problem = "";
-    try { view = AnswerFeedbackByLink(link, view!.Rating ?? FeedbackRating.Good, comment); } catch (Exception ex) { problem = ex.Message; }
+    try { view = FeedbackAsk.AnswerByLink(link, view!.Rating ?? FeedbackRating.Good, comment); } catch (Exception ex) { problem = ex.Message; }
   }
   render {
     Stack(gap: 3, w: "100%") {
@@ -82,7 +82,7 @@ public component FeedbackByLinkPanel(FeedbackLink link, string choice = "", bool
 }
 
 /// "good" → Good, "bad" → Bad, anything else → none.
-FeedbackRating? ChoiceNamed(string choice) {
+internal FeedbackRating? ChoiceNamed(string choice) {
   var c = choice.Trim().ToLower();
   if (c == "good") { return FeedbackRating.Good; }
   if (c == "bad") { return FeedbackRating.Bad; }
@@ -92,7 +92,7 @@ FeedbackRating? ChoiceNamed(string choice) {
 /// The question as it stands — the card both the link page and the in-app prompt show. `onRate` answers (or changes the
 /// answer), `onSay` sends the comment with the answer as it is.
 [Composable]
-public component FeedbackCard(FeedbackView view, Action<FeedbackRating> onRate, Action<string> onSay, string problem = "") {
+internal component FeedbackCard(FeedbackView view, Action<FeedbackRating> onRate, Action<string> onSay, string problem = "") {
   string comment = view.Comment;
   live var saved = view.Comment;
   render {

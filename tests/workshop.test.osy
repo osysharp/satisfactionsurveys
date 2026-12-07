@@ -87,7 +87,7 @@ List<string> NotesOn(string bike) {
 FeedbackView? KimsQuestion(string bike) {
   var r = RepairOf(bike);
   FeedbackView? view = null;
-  runas (Kim) { view = MyFeedback(r.Id); }
+  runas (Kim) { view = FeedbackAsk.Mine(r.Id); }
   return view;
 }
 

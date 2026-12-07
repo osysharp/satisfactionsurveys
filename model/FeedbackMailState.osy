@@ -1,0 +1,11 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// Whether the kit mailed the question. ⚠ Appended, never inserted.
+public enum FeedbackMailState {
+  /// Mailed when its time comes (`MailAt`) — after the commit that asked.
+  [Label("Waiting to be mailed")] Waiting,
+  /// Mailed — by the kit, or with the app's own mail (`FeedbackLinks.TakeForMail`).
+  [Label("Mailed")] Mailed,
+  /// Not mailed: the app asked in its own page only, there was no address, or it was answered or withdrawn first.
+  [Label("Not mailed")] NotMailed,
+}

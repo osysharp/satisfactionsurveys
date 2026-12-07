@@ -1,0 +1,17 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// A question as the person answering reads it.
+public class FeedbackView {
+  public Guid Ask;
+  public FeedbackStage Stage = FeedbackStage.Open;
+  /// What the work was.
+  public string Title = "";
+  /// Who asks — "Workshop".
+  public string AppName = "";
+  public FeedbackRating? Rating;
+  public string Comment = "";
+  public DateTime ClosesAt;
+  public DateTime? AnsweredAt;
+  /// Until when the answer can be changed — none until it is answered.
+  public DateTime? ChangeUntil;
+}

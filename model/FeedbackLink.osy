@@ -1,0 +1,6 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// The link a question is mailed with — it answers that ONE question, for a person who is not signed in. It is the
+/// question's own: it reads the question and lets its holder answer it, and nothing else in the app. When the question
+/// closes, or once its answer can no longer be changed, the link still opens it to say so.
+public grant FeedbackLink for FeedbackAsk { Expires = TimeSpan.FromDays(400); }

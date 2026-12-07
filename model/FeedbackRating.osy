@@ -1,0 +1,7 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// What a person said. ⚠ Appended, never inserted: an enum is stored by position.
+public enum FeedbackRating {
+  [Label("Good")] Good,
+  [Label("Bad")] Bad,
+}

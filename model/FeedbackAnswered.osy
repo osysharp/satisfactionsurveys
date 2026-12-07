@@ -1,0 +1,18 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// Somebody answered (`FeedbackChange.First`) or changed their answer (`Changed`). Heard after the commit that applied
+/// it, as the app — so a handler may write on the work's own record (`e.Ask.About`) and tell people what a person who is
+/// not signed in could not. `e.Ask.Rating` and `e.Ask.Comment` are the answer now. Any package that sees it, or the app,
+/// hears it — `[On] void RepairAnswered(FeedbackAnswered e) { … }`; one that throws is written down, and the others
+/// still hear it.
+[Event("Feedback answered")]
+public sealed class FeedbackAnswered {
+  public FeedbackAsk Ask;
+  public FeedbackChange Change;
+  /// "Olivia Brandt said it did not go well." — said when read: whoever answered, by their name as the reader may read it.
+  public override string Sentence() {
+    var who = Ask.Person == null ? "Somebody" : (Ask.Person.DisplayName != "" ? Ask.Person.DisplayName : Ask.Person.Email);
+    if (Ask.Rating == FeedbackRating.Bad) { return $"{who} said it did not go well."; }
+    return $"{who} said it went well.";
+  }
+}

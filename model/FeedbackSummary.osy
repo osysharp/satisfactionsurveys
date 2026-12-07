@@ -1,0 +1,64 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// How it is going — what `LastWeeks` answers, and `FeedbackResults` shows.
+public class FeedbackSummary {
+  /// Questions asked in the period (withdrawn ones not counted).
+  public int Asked;
+  public int Answered;
+  public int Good;
+  public int Bad;
+  /// Good, as a whole percentage of those answered — none when nobody answered.
+  public int? PercentGood;
+  /// Answered, as a whole percentage of those asked — none when nobody was asked.
+  public int? PercentAnswered;
+  /// Week by week, oldest first — the last `weeks` seven-day spans up to now.
+  public List<FeedbackWeek> Weeks = [];
+  /// What people wrote, newest first — only about work the reader may read.
+  public List<FeedbackComment> Recent = [];
+
+  /// How it went over the last `weeks` weeks (1–52) — what `FeedbackResults` shows.
+  [Authorize(ReadsFeedback)]
+  public static FeedbackSummary LastWeeks(int weeks = 12) { return Compute(weeks); }
+
+  /// The summary over the last `weeks` weeks.
+  private static FeedbackSummary Compute(int weeks) {
+    var span = weeks < 1 ? 1 : (weeks > 52 ? 52 : weeks);
+    var now = DateTime.UtcNow;
+    var since = now - TimeSpan.FromDays(7 * span);
+    var rows = FeedbackAsk.Where(a => a.AskedAt >= since)
+      .Select(a => new FeedbackCount { Id = a.Id, Rating = a.Rating, Comment = a.Comment ?? "",
+                                       Title = a.Title, AnsweredAt = a.AnsweredAt, WithdrawnAt = a.WithdrawnAt }).ToList();
+    var asked = rows.Where(r => r.Rating != null || r.WithdrawnAt == null).ToList();
+    var answered = asked.Where(r => r.Rating != null).ToList();
+    var summary = new FeedbackSummary { Asked = asked.Count, Answered = answered.Count,
+                                        Good = answered.Count(r => r.Rating == FeedbackRating.Good),
+                                        Bad = answered.Count(r => r.Rating == FeedbackRating.Bad) };
+    summary.PercentGood = summary.Answered == 0 ? null : PercentOf(summary.Good, summary.Answered);
+    summary.PercentAnswered = summary.Asked == 0 ? null : PercentOf(summary.Answered, summary.Asked);
+    for (var i = 0; i < span; i = i + 1) {
+      var starts = since + TimeSpan.FromDays(7 * i);
+      var ends = starts + TimeSpan.FromDays(7);
+      var inWeek = answered.Where(r => r.AnsweredAt != null && r.AnsweredAt.Value >= starts && r.AnsweredAt.Value < ends).ToList();
+      var good = inWeek.Count(r => r.Rating == FeedbackRating.Good);
+      summary.Weeks.Add(new FeedbackWeek { Starts = starts, Good = good, Bad = inWeek.Count - good,
+                                           PercentGood = inWeek.Count == 0 ? null : PercentOf(good, inWeek.Count) });
+    }
+    // A comment names what was done, so it is shown only to somebody who may read that work: each question's record is
+    // read AS THE READER — work they may not read reads as nothing — the records together, one read per kind of record.
+    var asks = FeedbackAsk.Where(a => a.AskedAt >= since && a.Rating != null && a.Comment != null && a.Comment != "")
+      .OrderByDescending(a => a.AnsweredAt).Take(40).ToList();
+    foreach (var a in asks) {
+      if (summary.Recent.Count >= 10) { break; }
+      var about = a.About;
+      if (about == null) { continue; }
+      summary.Recent.Add(new FeedbackComment { Ask = a.Id, Rating = a.Rating!.Value, Comment = a.Comment ?? "", At = a.AnsweredAt!.Value,
+                                               Title = a.Title, Link = Records.Link(about) });
+    }
+    return summary;
+  }
+
+  /// `part` of `whole`, as a whole percentage.
+  private static int PercentOf(int part, int whole) {
+    return (int)Math.Round(part * 100.0 / whole);
+  }
+}

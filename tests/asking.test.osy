@@ -41,10 +41,10 @@ void the_apps_own_mail_can_carry_the_question_and_the_kit_then_mails_none() {
   var r = RepairOf("cargo bike");
   FeedbackLinks? links = null;
   runas (Mia) {
-    var asked = AskForFeedback(r, "Your cargo bike, new brake pads", address: "lena@riders.test");
-    links = TakeFeedbackMail(asked);
+    var asked = FeedbackAsk.AskHowItWent(r, "Your cargo bike, new brake pads", address: "lena@riders.test");
+    links = FeedbackLinks.TakeForMail(asked);
     // Taken once: the same question is not put in a second mail.
-    Assert.Null(TakeFeedbackMail(asked));
+    Assert.Null(FeedbackLinks.TakeForMail(asked));
     UnitOfWork.Commit();
   }
   Assert.True(links!.Good.EndsWith("/good"));
@@ -56,7 +56,7 @@ void the_apps_own_mail_can_carry_the_question_and_the_kit_then_mails_none() {
 [Test(Workshop)]
 void a_question_is_about_a_piece_of_work_and_asking_about_nothing_is_refused() {
   runas (Mia) {
-    var ex = Assert.Throws<ValidationException>(() => AskForFeedback(null, "x", address: "a@b.test"));
+    var ex = Assert.Throws<ValidationException>(() => FeedbackAsk.AskHowItWent(null, "x", address: "a@b.test"));
     Assert.Contains("A question is about a piece of work", ex.Message);
   }
 }
@@ -66,12 +66,12 @@ void results_count_good_and_bad_and_show_a_comment_only_to_who_may_read_the_work
   Finish("city bike");
   Finish("cargo bike");
   Finish("fleet e-bike");
-  runas (Kim) { AnswerMyFeedback(KimsQuestion("city bike")!.Ask, FeedbackRating.Good, "Quick and friendly."); }
-  AnswerFeedbackByLink(LinkFor("cargo bike"), FeedbackRating.Bad, "The front brake still squeaks.");
-  AnswerFeedbackByLink(LinkFor("fleet e-bike"), FeedbackRating.Good, "Fleet bike 14 runs well.");
+  runas (Kim) { FeedbackAsk.AnswerMine(KimsQuestion("city bike")!.Ask, FeedbackRating.Good, "Quick and friendly."); }
+  FeedbackAsk.AnswerByLink(LinkFor("cargo bike"), FeedbackRating.Bad, "The front brake still squeaks.");
+  FeedbackAsk.AnswerByLink(LinkFor("fleet e-bike"), FeedbackRating.Good, "Fleet bike 14 runs well.");
   Background.Settle();
   runas (Mia) {
-    var s = SummariseFeedback();
+    var s = FeedbackSummary.LastWeeks();
     Assert.Equal(3, s.Asked);
     Assert.Equal(3, s.Answered);
     Assert.Equal(2, s.Good);
@@ -83,9 +83,9 @@ void results_count_good_and_bad_and_show_a_comment_only_to_who_may_read_the_work
     Assert.Equal(2, s.Recent.Count);
     Assert.False(s.Recent.Any(c => c.Comment.Contains("Fleet")));
   }
-  runas (Olle) { Assert.Equal(3, SummariseFeedback().Recent.Count); }
+  runas (Olle) { Assert.Equal(3, FeedbackSummary.LastWeeks().Recent.Count); }
   // A customer reads no results.
-  runas (Kim) { Assert.Throws<Exception>(() => SummariseFeedback()); }
+  runas (Kim) { Assert.Throws<Exception>(() => FeedbackSummary.LastWeeks()); }
 }
 
 [Test(Workshop)]
@@ -93,7 +93,7 @@ void questions_and_answers_are_deleted_once_past_their_keeping_time() {
   TestClock.Set(new DateTime(2030, 5, 6, 9, 0, 0));
   Settings(true, TimeSpan.Zero, TimeSpan.FromDays(30));
   Finish("cargo bike");
-  AnswerFeedbackByLink(LinkFor("cargo bike"), FeedbackRating.Good);
+  FeedbackAsk.AnswerByLink(LinkFor("cargo bike"), FeedbackRating.Good);
   Background.Settle();
   TestClock.Advance(TimeSpan.FromDays(31));
   Background.Settle();

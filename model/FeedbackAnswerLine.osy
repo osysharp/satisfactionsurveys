@@ -1,0 +1,11 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// One answer, as the people who did the work read it.
+public class FeedbackAnswerLine {
+  public Guid Ask;
+  public FeedbackRating Rating = FeedbackRating.Good;
+  public string Comment = "";
+  public DateTime At;
+  /// Changed after it was first given.
+  public bool Changed;
+}

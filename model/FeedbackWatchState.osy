@@ -1,0 +1,7 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// Where the sweep stands. ⚠ Appended, never inserted.
+public enum FeedbackWatchState {
+  [Label("Sweeping hourly")] Watching,
+  [Label("Stopped")] Stopped,
+}

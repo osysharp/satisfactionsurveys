@@ -1,0 +1,20 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// The question as a part of any mail — two links, good and bad, and a line saying a comment is welcome. Put it inside
+/// an `EmailLayout`: `FeedbackMailQuestion(FeedbackLinks.TakeForMail(ask)!)`.
+[Email]
+public component FeedbackMailQuestion(FeedbackLinks links) {
+  render {
+    Stack(gap: 3, borderTW: 1, border: Colors.Border, pt: 4) {
+      Text("How did we do?", fontSize: FontSize.Subhead, fontWeight: FontWeight.Semibold, color: Colors.OnBg);
+      Row(gap: 3) {
+        Link(links.Good, text: "Good", bg: Colors.Primary, color: Colors.OnPrimary, px: 6, py: 3, rounded: Radius.Md,
+             fontWeight: FontWeight.Semibold);
+        Link(links.Bad, text: "Bad", bg: Colors.Muted, color: Colors.OnBg, px: 6, py: 3, rounded: Radius.Md,
+             fontWeight: FontWeight.Semibold);
+      }
+      Text("One click is your answer. You can add a comment on the page it opens, and change your mind for a while after.",
+           fontSize: FontSize.Label, color: Colors.TextMuted, lineHeight: 1.5);
+    }
+  }
+}

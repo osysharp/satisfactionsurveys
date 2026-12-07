@@ -1,0 +1,4 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// Who decides whether, when and for how long people are asked — the settings page. `policy ManagesFeedback => IsAdmin;`
+policy ManagesFeedback;

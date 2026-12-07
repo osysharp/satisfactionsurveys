@@ -1,0 +1,250 @@
+# restructure.plan — Osysharp.SatisfactionSurveys
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 64 declarations: 29 given a home (7 as instance members, 3 beside their type), 0 tied, 2 with no home, 33 stay.
+# names: 23 renamed, 0 need a name, 3 keep theirs.
+
+## dependents — 3 projects use the package: read for what they name, rewritten by --apply, checked and tested with it
+../../Apps/harbour                     app
+../privacy-satisfaction-surveys        package
+../privacy-satisfaction-surveys/tests  app
+
+## docs — 2 pages read, 4 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+../../Docs/reference/ui/feedback-kit.md
+README.md
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:45
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:48
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:53
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:55
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:63
+# left untouched, does not parse as Osy#: ../../Docs/reference/ui/feedback-kit.md:66
+# left untouched, does not parse as Osy#: README.md:14
+
+## prose that may name a moved declaration — bare words, not rewritten: read each, and rewrite the ones that mean it
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:12: AskAbout
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:13: AskAbout
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:16: AskAbout
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:218: GiveFeedbackReply
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:219: GiveFeedbackReply
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:21: FeedbackAppName
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:222: GiveFeedbackReply
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:226: GiveFeedbackReply
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:229: GiveFeedbackReply
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:22: FeedbackAppName
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:23: FeedbackAppName
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:7: AnswerMyFeedback
+# ../../Apps/harbour/locales/ar.Osysharp.Feedback.osy:8: AnswerMyFeedback
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:12: AskAbout
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:13: AskAbout
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:16: AskAbout
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:218: GiveFeedbackReply
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:219: GiveFeedbackReply
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:21: FeedbackAppName
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:222: GiveFeedbackReply
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:226: GiveFeedbackReply
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:229: GiveFeedbackReply
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:22: FeedbackAppName
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:23: FeedbackAppName
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:7: AnswerMyFeedback
+# ../../Apps/harbour/locales/sv.Osysharp.Feedback.osy:8: AnswerMyFeedback
+# ../../Docs/reference/ui/feedback-kit.md:12: AskForFeedback
+# ../../Docs/reference/ui/feedback-kit.md:14: FeedbackAnswersAbout
+# ../../Docs/reference/ui/feedback-kit.md:14: FeedbackRatingOf
+# ../../Docs/reference/ui/feedback-kit.md:14: TakeFeedbackMail
+# ../../Docs/reference/ui/feedback-kit.md:14: WithdrawFeedback
+# ../../Docs/reference/ui/feedback-kit.md:16: AnswerFeedbackByLink
+# ../../Docs/reference/ui/feedback-kit.md:16: AnswerMyFeedback
+# ../../Docs/reference/ui/feedback-kit.md:16: FeedbackByLink
+# ../../Docs/reference/ui/feedback-kit.md:16: MyFeedback
+# ../../Docs/reference/ui/feedback-kit.md:16: SummariseFeedback
+# package.osy:10: AskForFeedback
+
+## homes — name, kind, home, as; why; how many references name it
+AnswerFeedbackByLink    function  -> FeedbackAsk         static              # pinned · 27 references in 9 files
+AnswerLines             function  -> FeedbackAsk         static              # names it most · 1 reference in 1 file
+AnswerMyFeedback        function  -> FeedbackAsk         static              # names it most · 12 references in 5 files
+ApplyFeedbackReply      function  -> FeedbackReply       instance (reply)    # first parameter · 1 reference in 1 file
+AskAbout                function  -> FeedbackAsk         static              # returns its type · 1 reference in 1 file
+AskForFeedback          function  -> FeedbackAsk         static              # returns its type · 6 references in 4 files
+FeedbackAnswersAbout    function  -> FeedbackAsk         static              # pinned · 1 reference in 1 file
+FeedbackAppName         function  -> FeedbackMails       static              # pinned · 2 references in 2 files
+FeedbackByLink          function  -> FeedbackAsk         static              # pinned · 5 references in 2 files
+FeedbackLinksOf         function  -> FeedbackAsk         instance (ask)      # first parameter · 2 references in 1 file
+FeedbackRatingOf        function  -> FeedbackAsk         static              # pinned · 2 references in 2 files
+FeedbackRulesNow        function  -> FeedbackRules       static              # pinned · 3 references in 2 files
+FeedbackStageOf         function  -> FeedbackAsk         instance (ask)      # first parameter · 3 references in 1 file
+FeedbackViewOf          function  -> FeedbackAsk         instance (ask)      # first parameter · 4 references in 1 file
+GiveFeedbackReply       function  -> FeedbackAsk         instance (ask)      # first parameter · 2 references in 1 file
+LatestRating            function  -> FeedbackAsk         static              # names it most · 1 reference in 1 file
+MailFeedbackQuestion    function  -> FeedbackAsk         instance (ask)      # first parameter · 1 reference in 1 file
+MailWaitOf              function  -> FeedbackAsk         instance (ask)      # first parameter · 1 reference in 1 file
+MyFeedback              function  -> FeedbackAsk         static              # names it most · 9 references in 4 files
+PercentOf               function  -> FeedbackSummary     static              # pinned · 3 references in 1 file
+PurgeFeedback           function  -> FeedbackWatch       static              # its users · 1 reference in 1 file
+Summarise               function  -> FeedbackSummary     static              # pinned · 1 reference in 1 file
+SummariseFeedback       function  -> FeedbackSummary     static              # pinned · 8 references in 4 files
+TakeFeedbackMail        function  -> FeedbackLinks       static              # pinned · 3 references in 2 files
+WithdrawAbout           function  -> FeedbackAsk         static              # names it most · 1 reference in 1 file
+WithdrawFeedback        function  -> FeedbackAsk         static              # pinned · 2 references in 2 files
+
+## beside — a workflow stays its own type, in its tracked entity's file
+FeedbackMailing         workflow  -> FeedbackAsk         # it tracks FeedbackAsk; a workflow stays its own type
+FeedbackReplying        workflow  -> FeedbackReply       # it tracks FeedbackReply; a workflow stays its own type
+FeedbackSweep           workflow  -> FeedbackWatch       # it tracks FeedbackWatch; a workflow stays its own type
+
+## files — each goes to a file of its own, named after it, beside the one it leaves (the layout: a file is about one thing)
+FeedbackRating          enum      -> model/FeedbackRating.osy # from model/Feedback.osy
+FeedbackChange          enum      -> model/FeedbackChange.osy # from model/Feedback.osy
+FeedbackMailState       enum      -> model/FeedbackMailState.osy # from model/Feedback.osy
+FeedbackStage           enum      -> model/FeedbackStage.osy # from model/Feedback.osy
+FeedbackLink            class     -> model/FeedbackLink.osy  # from model/Feedback.osy
+FeedbackAsk             entity    -> model/FeedbackAsk.osy   # from model/Feedback.osy
+FeedbackReply           entity    -> model/FeedbackReply.osy # from model/Feedback.osy
+FeedbackReplyState      enum      -> model/FeedbackReplyState.osy # from model/Feedback.osy
+FeedbackLinks           class     -> model/FeedbackLinks.osy # from model/Feedback.osy
+FeedbackView            class     -> model/FeedbackView.osy  # from model/Feedback.osy
+FeedbackAnswerLine      class     -> model/FeedbackAnswerLine.osy # from model/Feedback.osy
+FeedbackMailing         workflow  -> model/FeedbackAsk.osy   # from model/Feedback.osy
+FeedbackReplying        workflow  -> model/FeedbackReply.osy # from model/Feedback.osy
+FeedbackQuestionMail    component -> model/FeedbackQuestionMail.osy # from model/Mail.osy
+FeedbackMailQuestion    component -> model/FeedbackMailQuestion.osy # from model/Mail.osy
+FeedbackSummary         class     -> model/FeedbackSummary.osy # from model/Results.osy
+FeedbackWeek            class     -> model/FeedbackWeek.osy  # from model/Results.osy
+FeedbackComment         class     -> model/FeedbackComment.osy # from model/Results.osy
+FeedbackCount           class     -> model/FeedbackCount.osy # from model/Results.osy
+FeedbackWatchState      enum      -> model/FeedbackWatchState.osy # from model/Results.osy
+FeedbackWatch           entity    -> model/FeedbackWatch.osy # from model/Results.osy
+FeedbackSweep           workflow  -> model/FeedbackWatch.osy # from model/Results.osy
+ReadsFeedback           policy    -> model/ReadsFeedback.osy # from model/Setup.osy
+ManagesFeedback         policy    -> model/ManagesFeedback.osy # from model/Setup.osy
+FeedbackSetup           class     -> model/FeedbackSetup.osy # from model/Setup.osy
+FeedbackMails           class     -> model/FeedbackMails.osy # from model/Setup.osy
+FeedbackAnswered        class     -> model/FeedbackAnswered.osy # from model/Setup.osy
+FeedbackSettings        entity    -> model/FeedbackSettings.osy # from model/Setup.osy
+FeedbackRules           class     -> model/FeedbackRules.osy # from model/Setup.osy
+
+## stays
+FeedbackAnswerLine      class     # kept a type of its own: your `keep` line
+FeedbackAnswered        class     # a class with behaviour stays its own type
+FeedbackAsk             entity    # a type of its own
+FeedbackByLinkPage      component # a type of its own
+FeedbackByLinkPanel     component # a type of its own
+FeedbackCard            component # a type of its own
+FeedbackChange          enum      # an enum keeps its name and place (it may type a stored field)
+FeedbackChoicePage      component # a type of its own
+FeedbackComment         class     # kept a type of its own: your `keep` line
+FeedbackCount           class     # kept a type of its own: your `keep` line
+FeedbackLink            class     # kept a type of its own: your `keep` line
+FeedbackLinks           class     # a class the plan gives members stays its own type
+FeedbackMailQuestion    component # a type of its own
+FeedbackMailState       enum      # an enum keeps its name and place (it may type a stored field)
+FeedbackMails           class     # a class with behaviour stays its own type
+FeedbackPrompt          component # a type of its own
+FeedbackQuestionMail    component # a type of its own
+FeedbackRating          enum      # an enum keeps its name and place (it may type a stored field)
+FeedbackReply           entity    # a type of its own
+FeedbackReplyState      enum      # an enum keeps its name and place (it may type a stored field)
+FeedbackResults         component # a type of its own
+FeedbackRules           class     # a class the plan gives members stays its own type
+FeedbackSettings        entity    # a type of its own
+FeedbackSetup           class     # its full name is a stored key — `Osysharp.SatisfactionSurveys.FeedbackSetup.<Field>` keys the organization's policy rules and their exceptions — and no migration line renames one
+FeedbackStage           enum      # an enum keeps its name and place (it may type a stored field)
+FeedbackSummary         class     # a class the plan gives members stays its own type
+FeedbackView            class     # kept a type of its own: your `keep` line
+FeedbackWatch           entity    # a type of its own
+FeedbackWatchState      enum      # an enum keeps its name and place (it may type a stored field)
+FeedbackWeek            class     # kept a type of its own: your `keep` line
+FeedbackWeeks           component # a type of its own
+ManagesFeedback         policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+ReadsFeedback           policy    # a virtual or supplied policy is answered by its top-level name; it stays (design §2.3)
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+BarHeight               function  # 2 references in 1 file
+ChoiceNamed             function  # 1 reference in 1 file
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads, a caller passes null or it is [JudgedFor] a parameter, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+AnswerLines
+ApplyFeedbackReply
+AskAbout
+FeedbackViewOf
+GiveFeedbackReply
+LatestRating
+MailFeedbackQuestion
+MailWaitOf
+PercentOf
+PurgeFeedback
+Summarise
+WithdrawAbout
+
+## internal components — public, and drawn only by the package's own components: --apply writes `internal component` (a public component is the package's surface; draw it from an app, or name it in the package's docs, to keep it public)
+FeedbackWeeks           # drawn only by FeedbackResults
+
+## pins
+pin AnswerFeedbackByLink -> FeedbackAsk
+pin FeedbackAnswersAbout -> FeedbackAsk
+pin FeedbackAppName -> FeedbackMails
+pin FeedbackByLink -> FeedbackAsk
+pin FeedbackRatingOf -> FeedbackAsk
+pin FeedbackRulesNow -> FeedbackRules
+pin PercentOf -> FeedbackSummary
+pin Summarise -> FeedbackSummary
+pin SummariseFeedback -> FeedbackSummary
+pin TakeFeedbackMail -> FeedbackLinks
+pin WithdrawFeedback -> FeedbackAsk
+keep FeedbackAnswerLine
+keep FeedbackComment
+keep FeedbackCount
+keep FeedbackLink
+keep FeedbackView
+keep FeedbackWeek
+internal AnswerLines
+internal ApplyFeedbackReply
+private AskAbout
+internal FeedbackViewOf
+internal GiveFeedbackReply
+private LatestRating
+internal MailFeedbackQuestion
+internal MailWaitOf
+private PercentOf
+internal PurgeFeedback
+private Summarise
+private WithdrawAbout
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+AnswerFeedbackByLink    FeedbackAsk.AnswerFeedbackByLink   FeedbackAsk.AnswerByLink           # yours
+AnswerLines             FeedbackAsk.AnswerLines            FeedbackAsk.AnswerLines
+AnswerMyFeedback        FeedbackAsk.AnswerMyFeedback       FeedbackAsk.AnswerMine             # yours
+ApplyFeedbackReply      reply.ApplyFeedbackReply           reply.Apply                        # needs a name: one word (candidate `Apply`); yours
+AskAbout                FeedbackAsk.AskAbout               FeedbackAsk.OpenQuestion           # needs a name: a lone preposition (`About`); yours
+AskForFeedback          FeedbackAsk.ForFeedback            FeedbackAsk.AskHowItWent           # yours
+FeedbackAnswersAbout    FeedbackAsk.AnswersAbout           FeedbackAsk.AnswersAbout
+FeedbackAppName         FeedbackMails.AppName              FeedbackMails.AppName
+FeedbackByLink          FeedbackAsk.ByLink                 FeedbackAsk.ByLink
+FeedbackLinksOf         ask.LinksOf                        ask.MailLinks                      # yours
+FeedbackRatingOf        FeedbackAsk.RatingOf               FeedbackAsk.RatingOf
+FeedbackRulesNow        FeedbackRules.FeedbackRulesNow     FeedbackRules.Now                  # needs a name: one word (candidate `Now`); yours
+FeedbackStageOf         ask.StageOf                        ask.StageAt                        # yours
+FeedbackViewOf          ask.ViewOf                         ask.ToView                         # yours
+GiveFeedbackReply       ask.GiveFeedbackReply              ask.GiveReply                      # yours
+LatestRating            FeedbackAsk.LatestRating           FeedbackAsk.LatestRating
+MailFeedbackQuestion    ask.MailFeedbackQuestion           ask.MailQuestion                   # yours
+MailWaitOf              ask.MailWaitOf                     ask.MailWait                       # yours
+MyFeedback              FeedbackAsk.MyFeedback             FeedbackAsk.Mine                   # yours
+PercentOf               FeedbackSummary.PercentOf          FeedbackSummary.PercentOf
+PurgeFeedback           FeedbackWatch.PurgeFeedback        FeedbackWatch.PurgeExpired         # yours
+Summarise               FeedbackSummary.Summarise          FeedbackSummary.Compute            # yours
+SummariseFeedback       FeedbackSummary.SummariseFeedback  FeedbackSummary.LastWeeks          # yours
+TakeFeedbackMail        FeedbackLinks.TakeFeedbackMail     FeedbackLinks.TakeForMail          # yours
+WithdrawAbout           FeedbackAsk.WithdrawAbout          FeedbackAsk.WithdrawOpen           # yours
+WithdrawFeedback        FeedbackAsk.WithdrawFeedback       FeedbackAsk.WithdrawQuestions      # yours

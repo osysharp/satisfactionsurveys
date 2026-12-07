@@ -65,7 +65,7 @@ entity RepairNote {
 /// A mechanic marks a repair done — and its customer is asked how it went.
 public FeedbackAsk? FinishRepair(Repair r) {
   r.Done = true;
-  var asked = AskForFeedback(r, "Your " + r.Bike, person: r.Customer, address: r.Email, by: Session.CurrentUser);
+  var asked = Osysharp.SatisfactionSurveys.FeedbackAsk.AskHowItWent(r, "Your " + r.Bike, person: r.Customer, address: r.Email, by: Session.CurrentUser);
   UnitOfWork.Commit();
   return asked;
 }
@@ -73,7 +73,7 @@ public FeedbackAsk? FinishRepair(Repair r) {
 /// The repair was not right after all — the customer brought it back.
 public int ReopenRepair(Repair r) {
   r.Done = false;
-  var n = WithdrawFeedback(r);
+  var n = Osysharp.SatisfactionSurveys.FeedbackAsk.WithdrawQuestions(r);
   UnitOfWork.Commit();
   return n;
 }

@@ -1,0 +1,47 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// The one row the retention sweep runs on — made when the first question is mailed or answered. Nobody writes it but
+/// the kit; whoever reads the results may see that it runs.
+public entity FeedbackWatch {
+  FeedbackWatchState State;
+  security {
+    allow read when ReadsFeedback;
+    deny create;
+    deny update;
+    deny delete;
+  }
+
+  /// Delete every question asked before `now` less "Keep answers for" — its replies first. One still waiting to be
+  /// mailed is left for its mail to decide. Answers how many questions went.
+  internal static int PurgeExpired(DateTime now) {
+    var before = now - FeedbackRules.Now().KeepFor;
+    var gone = FeedbackAsk.Where(a => a.AskedAt < before && a.Mail != FeedbackMailState.Waiting).ToList();
+    foreach (var a in gone) {
+      foreach (var r in FeedbackReply.Where(r => r.Ask == a).ToList()) { r.Delete(); }
+      a.Delete();
+    }
+    if (gone.Count > 0) { Log.Debug("Feedback: " + gone.Count.ToString() + " questions past their keeping time were deleted."); }
+    return gone.Count;
+  }
+}
+
+/// Every hour: questions asked longer ago than "Keep answers for" are deleted, with their answers and replies.
+public workflow FeedbackSweep {
+  Tracks    = FeedbackWatch.State;
+  Autostart = true;
+  Initial   = Watching;
+
+  event Stop();
+
+  state Watching {
+    subscribe Stop() as Stopping {
+      Finished {
+        Within = TimeSpan.FromDays(36500);
+        Remind Sweep(After = TimeSpan.FromHours(1), ThenEvery = TimeSpan.FromHours(1)) { FeedbackWatch.PurgeExpired(DateTime.UtcNow); }
+        Unfinished { }
+      }
+    }
+    on Stopping() { goto Stopped; }
+  }
+  terminal cancel Stopped { }
+}

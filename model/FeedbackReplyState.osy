@@ -1,0 +1,8 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// Where a reply stands. ⚠ Appended, never inserted.
+public enum FeedbackReplyState {
+  [Label("Waiting")] Waiting,
+  [Label("Applied")] Applied,
+  [Label("Refused")] Refused,
+}

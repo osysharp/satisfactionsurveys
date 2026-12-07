@@ -1,0 +1,7 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// Whether an answer is new or a change of mind — what `FeedbackAnswered` says.
+public enum FeedbackChange {
+  [Label("Answered")] First,
+  [Label("Changed")] Changed,
+}

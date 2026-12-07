@@ -1,0 +1,13 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// One comment, as the results list it.
+public class FeedbackComment {
+  public Guid Ask;
+  public FeedbackRating Rating = FeedbackRating.Good;
+  public string Comment = "";
+  public DateTime At;
+  /// What the work was.
+  public string Title = "";
+  /// Where the work opens — the page that `[Opens]` it.
+  public string Link = "";
+}

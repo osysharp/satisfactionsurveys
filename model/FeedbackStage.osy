@@ -1,0 +1,15 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// Where a question stands, as its person and the app read it.
+public enum FeedbackStage {
+  /// It can be answered.
+  [Label("Open")] Open,
+  /// Answered, and the answer can still be changed.
+  [Label("Answered")] Answered,
+  /// Answered, and too late to change it.
+  [Label("Settled")] Settled,
+  /// Never answered, and too late now.
+  [Label("Closed")] Closed,
+  /// The app stopped asking — the work was opened again.
+  [Label("No longer asked")] Withdrawn,
+}

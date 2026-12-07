@@ -1,0 +1,11 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// One question, as the summary counts it.
+class FeedbackCount {
+  public Guid Id;
+  public FeedbackRating? Rating;
+  public string Comment = "";
+  public string Title = "";
+  public DateTime? AnsweredAt;
+  public DateTime? WithdrawnAt;
+}

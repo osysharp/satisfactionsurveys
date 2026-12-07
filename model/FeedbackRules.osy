@@ -1,0 +1,18 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// The settings as they are now — the row's, or the defaults when nobody has opened the page.
+public class FeedbackRules {
+  public bool Ask = true;
+  public TimeSpan AskAfter = TimeSpan.Zero;
+  public TimeSpan OpenFor = TimeSpan.FromDays(30);
+  public TimeSpan ChangeFor = TimeSpan.FromDays(7);
+  public TimeSpan KeepFor = TimeSpan.FromDays(730);
+
+  /// The feedback settings in force.
+  internal static FeedbackRules Now() {
+    var row = FeedbackSettings.FirstOrDefault();
+    if (row == null) { return new FeedbackRules(); }
+    return new FeedbackRules { Ask = row.Ask, AskAfter = row.AskAfter, OpenFor = row.OpenFor, ChangeFor = row.ChangeFor,
+                               KeepFor = row.KeepFor };
+  }
+}

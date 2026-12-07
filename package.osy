@@ -7,7 +7,7 @@
 // keeps (an `Entity`); who may read what was said about it and where it opens are the record's own facts (its
 // `security { }`, the page that `[Opens]` it), so the app writes no class to tell the kit them. It asks when the work is
 // done, from anywhere — a page, a function, a workflow body:
-//     AskForFeedback(repair, "Your city bike, serviced on 4 March", person: repair.Customer, address: repair.Email);
+//     FeedbackAsk.AskHowItWent(repair, "Your city bike, serviced on 4 March", person: repair.Customer, address: repair.Email);
 // and hears each answer, after the commit, as the app — the kit raises `FeedbackAnswered`, and any handler hears it:
 //     app.Feedback = new FeedbackSetup { AppName = "Workshop" };
 //     [On] void RepairAnswered(FeedbackAnswered e) { if (e.Ask.About is Repair r) { … } }
@@ -27,12 +27,13 @@
 // Specialised scales — a 0–10 recommendation score, effort, several questions — are not here on purpose: they are
 // add-ons on this core.
 package Osysharp.SatisfactionSurveys {
-  version "0.7.0";
-  minPlatform "0.15.0";
+  version "1.0.0";
+  minPlatform "0.28.0";
   // A product capability: other kits meet it through a bridge that `completes` it, never by using it.
   role        vertical;
   summary     "asking the person a piece of work served how it went — one good-or-bad answer and an optional comment per subject and person (held by the database), answered from a mail link with no account or signed in on the app's page, changeable for a while, applied durably after the commit, and read back as a summary: answered, good, week by week, recent comments.";
   model "model/**/*.osy";
+  layout "Osysharp.SatisfactionSurveys" members;
   // The personal data its own fields hold (`[Classification(Personal.X)]`): the address a question was mailed to, and
   // what a person wrote.
   personal Contact;

@@ -1,5 +1,5 @@
 // HOW IT IS GOING — the results for the people who did the work: how many answered, how many said good, week by week,
-// and what people wrote. One read on open (`SummariseFeedback`), so a page of results costs the same whatever it shows.
+// and what people wrote. One read on open (`FeedbackSummary.LastWeeks`), so a page of results costs the same whatever it shows.
 namespace Osysharp.SatisfactionSurveys;
 
 using Osysharp.Ui;
@@ -12,7 +12,7 @@ public component FeedbackResults(int weeks = 12) {
   string problem = "";
   DateTime now = DateTime.UtcNow;
   on mount {
-    try { summary = SummariseFeedback(weeks); } catch (Exception ex) { problem = ex.Message; }
+    try { summary = FeedbackSummary.LastWeeks(weeks); } catch (Exception ex) { problem = ex.Message; }
   }
   render {
     Stack(gap: 4, w: "100%", label: "Feedback results") {
@@ -70,7 +70,7 @@ public component FeedbackResults(int weeks = 12) {
 
 /// Seven-day columns: good rising from the middle line, bad falling below it — each column's height its count.
 [Composable]
-public component FeedbackWeeks(List<FeedbackWeek> weeks) {
+internal component FeedbackWeeks(List<FeedbackWeek> weeks) {
   live var most = weeks.Count == 0 ? 0 : weeks.Max(w => w.Good > w.Bad ? w.Good : w.Bad);
   render {
     Stack(gap: 2) {
@@ -100,7 +100,7 @@ public component FeedbackWeeks(List<FeedbackWeek> weeks) {
 }
 
 /// A column's height as a share of the tallest — "0%" for none.
-string BarHeight(int count, int most) {
+internal string BarHeight(int count, int most) {
   if (most == 0 || count == 0) { return "0%"; }
   return ((int)Math.Round(count * 100.0 / most)).ToString() + "%";
 }

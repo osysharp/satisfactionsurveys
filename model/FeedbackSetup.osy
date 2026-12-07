@@ -1,0 +1,14 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// How the app's feedback works — `app.Feedback = new FeedbackSetup { AppName = "Workshop" };`.
+///
+/// A question is about any record the app keeps — a repair, an order, a request for help (an `Entity`). Who may read
+/// what was said about it, and where it opens, are the record's own facts (its `security { }`, the page that `[Opens]`
+/// it), so the app writes nothing to tell the kit them.
+[AppSetting("Feedback")]
+public class FeedbackSetup {
+  /// The name a question is signed with ("Workshop"). Empty: the mail says "us".
+  public string AppName = "";
+  /// The mail a question is sent as — derive from `FeedbackMails` and override to write it in the app's own words.
+  public FeedbackMails Mails = new FeedbackMails();
+}

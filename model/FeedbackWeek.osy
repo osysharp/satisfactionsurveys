@@ -1,0 +1,9 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// One seven-day span of answers.
+public class FeedbackWeek {
+  public DateTime Starts;
+  public int Good;
+  public int Bad;
+  public int? PercentGood;
+}

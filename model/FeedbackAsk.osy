@@ -1,0 +1,289 @@
+namespace Osysharp.SatisfactionSurveys;
+
+using Osysharp.Identity;
+using Osysharp.Mail;
+
+/// ONE QUESTION to one person about one piece of work — and, on it, their one answer.
+///
+/// SECURITY-INVARIANT(feedback-one-answer-per-subject-per-person): a person has ONE question about a piece of work and
+/// so one answer — `[Unique(About, PersonKey)]` holds it in the database, whoever asks and however often.
+/// Guarded by tests/answers.test.osy `the_database_holds_one_question_per_piece_of_work_and_person`.
+///
+/// SECURITY-INVARIANT(feedback-is-answered-only-by-its-person): what a person answered (`Rating`, `Comment`,
+/// `AnsweredAt`, …) is written only by the kit's own run from a reply THEY made — signed in as the account it was asked
+/// of, or holding the link mailed to them. Nobody else's request writes an answer, the app's staff included.
+/// Guarded by tests/answers.test.osy `nobody_answers_for_somebody_else`.
+///
+/// ⚑ THE APP ASKS, so this is `Extensible`: the kit's runs write as the system, and a request that asks or withdraws a
+///   question needs the app's grant — `partial entity FeedbackAsk { security { allow create, update when IsStaff; } }`.
+///   An app that asks only from its workflows (a solve, a delivery) needs none.
+[Authority(Extensible)]
+[Unique(About, PersonKey)]
+public entity FeedbackAsk {
+  /// The work it is about — any record the app keeps. Read as the reader: what a person said about work they may not
+  /// read reads as about nothing. The question outlives the work (what was said is kept for its own time), so a deleted
+  /// record leaves it reading as about nothing too.
+  [Required] Entity About;
+  /// Who was asked, as one key: their account, or the address the question was mailed to. One question per key.
+  [Required, MaxLength(340)] string PersonKey;
+  /// Their account, when they have one — they answer signed in, on the app's page.
+  Principal? Person;
+  /// Where the question is mailed. "" for a person asked only in the app.
+  [Classification(Personal.Contact), MaxLength(320)] string Address = "";
+  /// The language the question is mailed in — the person's own.
+  [MaxLength(20)] string Language = "";
+  /// What the work was, as the person reads it — "Your city bike, serviced on 4 March". Kept on the question, so a
+  /// person answering from a mail reads it without reading the work itself.
+  [Classification(Personal.Content), MaxLength(300)] string Title = "";
+  /// Who asked — none for the app itself (a rule, a timer).
+  Principal? By;
+  /// When it was (last) asked.
+  DateTime AskedAt;
+  /// After this it can no longer be answered.
+  DateTime ClosesAt;
+  /// When the kit mails it — none: the app carries it in its own mail, or asks in its page only.
+  DateTime? MailAt;
+  /// When it was last mailed — by the kit or with the app's mail.
+  DateTime? MailedAt;
+  FeedbackMailState Mail;                            // no default — FeedbackMailing owns it
+  /// The answer — none until they answer.
+  FeedbackRating? Rating;
+  [Classification(Personal.Content), MaxLength(2000)] string? Comment;
+  DateTime? AnsweredAt;
+  DateTime? ChangedAt;
+  /// Until when the answer can be changed — set when it is given.
+  DateTime? ChangeUntil;
+  /// How often it was changed.
+  int Changes;
+  /// The app stopped asking — the work was opened again. Asked again, it is open again.
+  DateTime? WithdrawnAt;
+  /// Why it was not mailed, or a reply was refused — for whoever looks after the app.
+  [MaxLength(300)] string? Problem;
+  security {
+    allow read when ReadsFeedback;
+    // The person reads their own question — signed in as the account it was asked of, or by its link.
+    allow read when IsAuthenticated where Person != null && Person == user;
+    allow read by FeedbackLink;
+    // What the person said is the kit's run's to write, from their reply — never a request's, the app's included.
+    deny create where Rating != null || Comment != null || AnsweredAt != null || ChangedAt != null || Changes != 0;
+    deny update About, PersonKey, Person, Rating, Comment, AnsweredAt, ChangedAt, Changes;
+    deny delete;
+  }
+
+  // ── asking ────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  /// A question about `about` — what `AskHowItWent` does.
+  private static FeedbackAsk? OpenQuestion(Entity about, string title, Principal? person, string address, string language, Principal? by, bool mail) {
+    if (about == null) {
+      throw new ValidationException("A question is about a piece of work — pass the record it is about: "
+        + "`FeedbackAsk.AskHowItWent(repair, \"Your city bike\", person: repair.Customer)`.");
+    }
+    var rules = FeedbackRules.Now();
+    if (!rules.Ask) {
+      Log.Debug("Feedback: not asked about " + Records.Noun(about) + " " + about.Id.ToString() + " — asking is switched off.");
+      return null;
+    }
+    var to = (address ?? "").Trim().ToLower();
+    if (person == null && to == "") {
+      throw new ValidationException("Whom should we ask? Give their account, or the address to mail the question to.");
+    }
+    if (to != "" && (!to.Contains("@") || to.Contains(" "))) {
+      throw new ValidationException($"“{address}” is not an address a question can be mailed to.");
+    }
+    var key = person != null ? "account:" + person.Id.ToString() : "mail:" + to;
+    var now = DateTime.UtcNow;
+    var asked = FeedbackAsk.FirstOrDefault(a => a.About == about && a.PersonKey == key);
+    if (asked != null) {
+      asked.AskedAt = now;
+      asked.ClosesAt = now + rules.OpenFor;
+      asked.WithdrawnAt = null;
+      if (title.Trim() != "") { asked.Title = title.Trim(); }
+      if (to != "" && asked.Address == "") { asked.Address = to; }
+      // Answered before: they may change it again, for as long as an answer can be changed.
+      if (asked.AnsweredAt != null) { asked.ChangeUntil = now + rules.ChangeFor; }
+      return asked;
+    }
+    return new FeedbackAsk {
+      About = about, PersonKey = key, Person = person, Address = to, Language = language,
+      Title = title.Trim(), By = by, AskedAt = now, ClosesAt = now + rules.OpenFor,
+      MailAt = mail && to != "" ? now + rules.AskAfter : null,
+    };
+  }
+
+  /// Withdraw every unanswered question about `about`.
+  private static int WithdrawOpen(Entity about) {
+    var now = DateTime.UtcNow;
+    var open = FeedbackAsk.Where(a => a.About == about && a.AnsweredAt == null && a.WithdrawnAt == null).ToList();
+    foreach (var a in open) { a.WithdrawnAt = now; }
+    return open.Count;
+  }
+
+  /// The links for `ask`, as a mail writes them.
+  internal FeedbackLinks MailLinks() {
+    var page = App.BaseUrl.TrimEnd('/') + "/feedback/" + $"{FeedbackLink.For(this)}";
+    return new FeedbackLinks { Good = page + "/good", Bad = page + "/bad", Page = page };
+  }
+
+  /// How long the question waits before the kit mails it: "Ask after", from when it was asked.
+  internal TimeSpan MailWait() {
+    if (this.MailAt == null) { return TimeSpan.Zero; }
+    var wait = this.MailAt.Value - this.AskedAt;
+    return wait < TimeSpan.Zero ? TimeSpan.Zero : wait;
+  }
+
+  /// Mail `ask`'s question, when it is still worth asking. Answers whether it went (or already went with the app's mail).
+  internal bool MailQuestion() {
+    // The retention sweep runs from the first question an app ever asks.
+    if (!FeedbackWatch.Any()) { new FeedbackWatch(); }
+    if (this.MailedAt != null) { return true; }
+    if (this.MailAt == null || this.Address == "") {
+      this.Problem = "Asked in the app only — there is no address to mail it to.";
+      return false;
+    }
+    var now = DateTime.UtcNow;
+    var stage = this.StageAt(now, false);
+    if (stage != FeedbackStage.Open) {
+      this.Problem = "Not mailed: by its time it was " + stage.Label.ToLower() + ".";
+      return false;
+    }
+    var said = App.Setting<FeedbackSetup>().Mails.Question(this, this.MailLinks());
+    SendMail(new MailMessage { To = [this.Address], Subject = said.Subject, Html = said.Html, Text = said.Text },
+             "feedback-question-" + this.Id.ToString());
+    this.MailedAt = now;
+    Log.Debug("Feedback: question " + this.Id.ToString() + " mailed.");
+    return true;
+  }
+
+  /// Where `ask` stands at `now`. `pending`: a reply they made is waiting to be applied — it counts as answered.
+  internal FeedbackStage StageAt(DateTime now, bool pending) {
+    var answered = this.AnsweredAt != null || pending;
+    if (!answered && this.WithdrawnAt != null) { return FeedbackStage.Withdrawn; }
+    if (answered) {
+      if (this.ChangeUntil != null && now > this.ChangeUntil.Value) { return FeedbackStage.Settled; }
+      return FeedbackStage.Answered;
+    }
+    if (now > this.ClosesAt) { return FeedbackStage.Closed; }
+    return FeedbackStage.Open;
+  }
+
+  /// `ask` as its person reads it — with their latest reply when it is still being applied, so an answer they just gave
+  /// reads as given.
+  internal FeedbackView ToView() {
+    var now = DateTime.UtcNow;
+    var waiting = FeedbackReply.Where(r => r.Ask == this && r.State == FeedbackReplyState.Waiting).OrderByDescending(r => r.At).FirstOrDefault();
+    var view = new FeedbackView { Ask = this.Id, Stage = this.StageAt(now, waiting != null), Title = this.Title,
+                                  AppName = FeedbackMails.AppName(), Rating = this.Rating, Comment = this.Comment ?? "",
+                                  ClosesAt = this.ClosesAt, AnsweredAt = this.AnsweredAt, ChangeUntil = this.ChangeUntil };
+    if (waiting != null) {
+      view.Rating = waiting.Rating;
+      view.Comment = waiting.Comment ?? "";
+      if (view.AnsweredAt == null) { view.AnsweredAt = waiting.At; }
+    }
+    return view;
+  }
+
+  /// The question a mailed link opens — for a person who is not signed in.
+  [AllowAnonymous]
+  public static FeedbackView ByLink(FeedbackLink link) {
+    return link.Row.ToView();
+  }
+
+  /// Answer the question a mailed link opens — or change the answer, while it can be changed.
+  [AllowAnonymous]
+  public static FeedbackView AnswerByLink(FeedbackLink link, FeedbackRating rating, string comment = "") {
+    return link.Row.GiveReply(rating, comment);
+  }
+
+  /// The signed-in reader's question about the work whose id is `about`, or null when they were not asked about it — what
+  /// `FeedbackPrompt` shows.
+  public static FeedbackView? Mine(Guid about) {
+    var me = Session.CurrentUser;
+    if (me == null) { return null; }
+    var ask = FeedbackAsk.Where(a => a.About.Id == about && a.Person == me).OrderByDescending(a => a.AskedAt).FirstOrDefault();
+    return ask == null ? null : ask.ToView();
+  }
+
+  /// Answer a question the signed-in reader was asked — or change their answer, while it can be changed.
+  public static FeedbackView AnswerMine(Guid ask, FeedbackRating rating, string comment = "") {
+    var me = Session.CurrentUser;
+    var mine = me == null ? null : FeedbackAsk.FirstOrDefault(a => a.Id == ask && a.Person == me);
+    if (mine == null) { throw new ValidationException("That is not a question we asked you."); }
+    return mine.GiveReply(rating, comment);
+  }
+
+  /// A reply to `ask`, refused here with the reason a person reads — and checked again when it is applied.
+  internal FeedbackView GiveReply(FeedbackRating rating, string comment) {
+    var words = comment.Trim();
+    if (words.Length > 2000) { throw new ValidationException("Keep your comment under 2,000 characters."); }
+    var now = DateTime.UtcNow;
+    var view = this.ToView();
+    if (view.Stage == FeedbackStage.Withdrawn) {
+      throw new ValidationException("We are not asking about this any more — the work was opened again. We will ask when it is done.");
+    }
+    if (view.Stage == FeedbackStage.Closed) {
+      throw new ValidationException($"This question closed on {this.ClosesAt:d MMMM yyyy}. Thank you all the same.");
+    }
+    if (view.Stage == FeedbackStage.Settled) {
+      throw new ValidationException("Your answer can no longer be changed. Thank you for it.");
+    }
+    new FeedbackReply { Ask = this, Rating = rating, Comment = words == "" ? null : words, At = now };
+    UnitOfWork.Commit();
+    return this.ToView();
+  }
+
+  /// What was answered about `about` — newest first, as the reader may read them.
+  internal static List<FeedbackAnswerLine> AnswerLines(Entity about) {
+    return FeedbackAsk.Where(a => a.About == about && a.Rating != null)
+      .OrderByDescending(a => a.AnsweredAt).ToList()
+      .Select(a => new FeedbackAnswerLine { Ask = a.Id, Rating = a.Rating!.Value, Comment = a.Comment ?? "",
+                                            At = a.ChangedAt ?? a.AnsweredAt!.Value, Changed = a.Changes > 0 }).ToList();
+  }
+
+  /// The latest answer about `about`.
+  private static FeedbackRating? LatestRating(Entity about) {
+    var latest = FeedbackAsk.Where(a => a.About == about && a.Rating != null)
+      .OrderByDescending(a => a.AnsweredAt).FirstOrDefault();
+    return latest == null ? null : latest.Rating;
+  }
+
+  /// Ask `person` (their account) or whoever reads `address` how the work `about` went — any record the app keeps.
+  /// `title` is what the work was, as they read it. `language`: the one the question is mailed in. `by`: who asks.
+  /// `mail`: the kit mails the question — after the settings' "Ask after", or with the app's own mail when that is zero
+  /// and the app takes it (`FeedbackLinks.TakeForMail`); false asks only in the app's page. Answers the question — the one already
+  /// asked when there is one, so a second ask never makes a second question — or null when the app does not ask
+  /// (Settings › Feedback). Asked again, an unanswered question stays open for the full time again, and an answered one
+  /// can be changed again.
+  public static FeedbackAsk? AskHowItWent(Entity about, string title, Principal? person = null, string address = "",
+                                     string language = "", Principal? by = null, bool mail = true) {
+    return OpenQuestion(about, title, person, address, language, by, mail);
+  }
+
+  /// Stop asking about `about` — the work was opened again. Its unanswered questions are withdrawn (asking again opens
+  /// them again); an answer already given is kept. Answers how many were withdrawn.
+  public static int WithdrawQuestions(Entity about) { return WithdrawOpen(about); }
+
+  /// What the person last said about the work `about` — good, bad, or none yet. The plain signal for code that acts on it:
+  /// a rule that closes work a person confirmed helped, a report.
+  public static FeedbackRating? RatingOf(Entity about) { return LatestRating(about); }
+
+  /// What was answered about the work `about`, newest first — for the people who did the work.
+  public static List<FeedbackAnswerLine> AnswersAbout(Entity about) { return AnswerLines(about); }
+}
+
+/// Mails each question when its time comes — after the commit that asked, so nobody is asked about work rolled back.
+public workflow FeedbackMailing {
+  Tracks    = FeedbackAsk.Mail;
+  Autostart = true;
+  Initial   = Waiting;
+
+  state Waiting {
+    Expire { Within = this.Item.MailWait(); Accrues = false; }
+    on Expire {
+      if (this.Item.MailQuestion()) { goto Mailed; }
+      goto NotMailed;
+    }
+  }
+
+  terminal success Mailed { }
+  terminal cancel NotMailed { }
+}

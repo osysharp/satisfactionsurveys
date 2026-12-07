@@ -1,0 +1,13 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// The mail the kit sends. One method per mail, asked here wherever it goes out, so an override reaches every send.
+public class FeedbackMails {
+  /// The question `ask`, with the links that answer it.
+  public virtual RenderedEmail Question(FeedbackAsk ask, FeedbackLinks links) { return FeedbackQuestionMail(ask, links); }
+
+  /// The name a question is signed with.
+  internal static string AppName() {
+    var name = App.Setting<FeedbackSetup>().AppName;
+    return name == "" ? "us" : name;
+  }
+}

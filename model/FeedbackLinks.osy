@@ -1,0 +1,23 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// The two links a mail puts the question in — one click answers good or bad, the page lets them add a comment.
+public class FeedbackLinks {
+  public string Good = "";
+  public string Bad = "";
+  public string Page = "";
+
+  /// The question, for the app's OWN mail — a mail the app sends anyway as the work is done ("your request is solved")
+  /// carries it, and the kit then mails nothing of its own. Answers the links to put in it (`FeedbackMailQuestion`), or
+  /// null when there is nothing to ask in this mail: the kit mails it later ("Ask after" is set), it was already in a
+  /// mail since it was asked, or it is answered for good, closed or withdrawn.
+  public static FeedbackLinks? TakeForMail(FeedbackAsk? ask) {
+    if (ask == null) { return null; }
+    var now = DateTime.UtcNow;
+    if (ask.MailAt != null && ask.MailAt > now) { return null; }
+    if (ask.MailedAt != null && ask.MailedAt >= ask.AskedAt) { return null; }
+    var stage = ask.StageAt(now, false);
+    if (stage != FeedbackStage.Open && stage != FeedbackStage.Answered) { return null; }
+    ask.MailedAt = now;
+    return ask.MailLinks();
+  }
+}

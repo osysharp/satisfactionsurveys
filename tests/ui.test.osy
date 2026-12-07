@@ -62,7 +62,7 @@ void the_link_page_says_when_an_answer_is_settled_and_when_a_question_has_closed
   Finish("cargo bike");
   Finish("city bike");
   var cargo = LinkFor("cargo bike");
-  AnswerFeedbackByLink(cargo, FeedbackRating.Good, "Fast and friendly.");
+  FeedbackAsk.AnswerByLink(cargo, FeedbackRating.Good, "Fast and friendly.");
   Background.Settle();
   TestClock.Advance(TimeSpan.FromDays(31));
   Ui.Viewport(1440, 900);
@@ -94,8 +94,8 @@ void a_repair_brought_back_says_the_question_is_no_longer_asked() {
 void the_mechanics_read_how_it_is_going() {
   Finish("city bike");
   Finish("cargo bike");
-  runas (Kim) { AnswerMyFeedback(KimsQuestion("city bike")!.Ask, FeedbackRating.Good, "Quick and friendly."); }
-  AnswerFeedbackByLink(LinkFor("cargo bike"), FeedbackRating.Bad, "The front brake still squeaks.");
+  runas (Kim) { FeedbackAsk.AnswerMine(KimsQuestion("city bike")!.Ask, FeedbackRating.Good, "Quick and friendly."); }
+  FeedbackAsk.AnswerByLink(LinkFor("cargo bike"), FeedbackRating.Bad, "The front brake still squeaks.");
   Background.Settle();
   Ui.Viewport(1440, 900);
   Ui.SignInAs(Mia);

@@ -1,0 +1,5 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// Who reads the answers and the results — the people who did the work, and whoever looks after how it goes.
+/// `policy ReadsFeedback => IsStaff;`
+policy ReadsFeedback;

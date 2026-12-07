@@ -1,0 +1,26 @@
+namespace Osysharp.SatisfactionSurveys;
+
+using Osysharp.EmailTemplates;
+
+//
+// Two ways it reaches a person by mail: the kit's own mail (`FeedbackQuestionMail`), sent when "Ask after" is up; or a
+// mail the APP sends anyway as the work is done — "your repair is ready", "your request is solved" — carrying the
+// question in its own words, with `FeedbackMailQuestion(links)` inside it (`FeedbackLinks.TakeForMail` gives the links).
+//
+// ⚑ ONE CLICK IS AN ANSWER. Good and bad are each a link: following one records it and opens the page that thanks them
+//   and offers room for a comment. No account, no form.
+
+/// The kit's own mail: how did we do, about one piece of work — in the person's language.
+[Email]
+public component FeedbackQuestionMail(FeedbackAsk ask, FeedbackLinks links) {
+  language => ask.Language;
+  subject => $"How did we do? {ask.Title}";
+  render {
+    EmailLayout(FeedbackMails.AppName(), preview: "One click tells us — good or bad.",
+                footer: "We ask once about each piece of work. Answer or not, nothing else follows from this mail.") {
+      EmailHeading("How did we do?");
+      if (ask.Title != "") { EmailText(ask.Title); }
+      FeedbackMailQuestion(links);
+    }
+  }
+}

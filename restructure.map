@@ -1,0 +1,28 @@
+# restructure.map — written by `osy restructure --apply`: old key -> new key, one line per moved declaration.
+# Read by the deploy and by repository checks that key by name. Keep it until the deployed move has passed them.
+Osysharp.SatisfactionSurveys.AnswerFeedbackByLink -> Osysharp.SatisfactionSurveys.FeedbackAsk.AnswerByLink
+Osysharp.SatisfactionSurveys.AnswerLines -> Osysharp.SatisfactionSurveys.FeedbackAsk.AnswerLines
+Osysharp.SatisfactionSurveys.AnswerMyFeedback -> Osysharp.SatisfactionSurveys.FeedbackAsk.AnswerMine
+Osysharp.SatisfactionSurveys.ApplyFeedbackReply -> Osysharp.SatisfactionSurveys.FeedbackReply.Apply
+Osysharp.SatisfactionSurveys.AskAbout -> Osysharp.SatisfactionSurveys.FeedbackAsk.OpenQuestion
+Osysharp.SatisfactionSurveys.AskForFeedback -> Osysharp.SatisfactionSurveys.FeedbackAsk.AskHowItWent
+Osysharp.SatisfactionSurveys.FeedbackAnswersAbout -> Osysharp.SatisfactionSurveys.FeedbackAsk.AnswersAbout
+Osysharp.SatisfactionSurveys.FeedbackAppName -> Osysharp.SatisfactionSurveys.FeedbackMails.AppName
+Osysharp.SatisfactionSurveys.FeedbackByLink -> Osysharp.SatisfactionSurveys.FeedbackAsk.ByLink
+Osysharp.SatisfactionSurveys.FeedbackLinksOf -> Osysharp.SatisfactionSurveys.FeedbackAsk.MailLinks
+Osysharp.SatisfactionSurveys.FeedbackRatingOf -> Osysharp.SatisfactionSurveys.FeedbackAsk.RatingOf
+Osysharp.SatisfactionSurveys.FeedbackRulesNow -> Osysharp.SatisfactionSurveys.FeedbackRules.Now
+Osysharp.SatisfactionSurveys.FeedbackStageOf -> Osysharp.SatisfactionSurveys.FeedbackAsk.StageAt
+Osysharp.SatisfactionSurveys.FeedbackViewOf -> Osysharp.SatisfactionSurveys.FeedbackAsk.ToView
+Osysharp.SatisfactionSurveys.GiveFeedbackReply -> Osysharp.SatisfactionSurveys.FeedbackAsk.GiveReply
+Osysharp.SatisfactionSurveys.LatestRating -> Osysharp.SatisfactionSurveys.FeedbackAsk.LatestRating
+Osysharp.SatisfactionSurveys.MailFeedbackQuestion -> Osysharp.SatisfactionSurveys.FeedbackAsk.MailQuestion
+Osysharp.SatisfactionSurveys.MailWaitOf -> Osysharp.SatisfactionSurveys.FeedbackAsk.MailWait
+Osysharp.SatisfactionSurveys.MyFeedback -> Osysharp.SatisfactionSurveys.FeedbackAsk.Mine
+Osysharp.SatisfactionSurveys.PercentOf -> Osysharp.SatisfactionSurveys.FeedbackSummary.PercentOf
+Osysharp.SatisfactionSurveys.PurgeFeedback -> Osysharp.SatisfactionSurveys.FeedbackWatch.PurgeExpired
+Osysharp.SatisfactionSurveys.Summarise -> Osysharp.SatisfactionSurveys.FeedbackSummary.Compute
+Osysharp.SatisfactionSurveys.SummariseFeedback -> Osysharp.SatisfactionSurveys.FeedbackSummary.LastWeeks
+Osysharp.SatisfactionSurveys.TakeFeedbackMail -> Osysharp.SatisfactionSurveys.FeedbackLinks.TakeForMail
+Osysharp.SatisfactionSurveys.WithdrawAbout -> Osysharp.SatisfactionSurveys.FeedbackAsk.WithdrawOpen
+Osysharp.SatisfactionSurveys.WithdrawFeedback -> Osysharp.SatisfactionSurveys.FeedbackAsk.WithdrawQuestions

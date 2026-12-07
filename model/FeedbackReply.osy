@@ -1,0 +1,83 @@
+namespace Osysharp.SatisfactionSurveys;
+
+/// A person's answer as they gave it — a request to answer, or to change their answer, applied after the commit by
+/// `FeedbackReplying`, which checks the windows again. Only the question's own person makes one.
+public entity FeedbackReply {
+  [Required] FeedbackAsk Ask;
+  FeedbackRating Rating;
+  [Classification(Personal.Content), MaxLength(2000)] string? Comment;
+  DateTime At;
+  FeedbackReplyState State;                          // no default — FeedbackReplying owns it
+  /// Why it was not applied.
+  [MaxLength(300)] string? Problem;
+  security {
+    // The people who did the work, and the person it was asked of.
+    allow read when ReadsFeedback;
+    allow read where Ask.Person != null && Ask.Person == user;
+    allow read by FeedbackLink where Ask == FeedbackLink.Row;
+    // SECURITY-INVARIANT(feedback-is-answered-only-by-its-person) — the request half: the account the question was
+    // asked of, or the holder of its link, for that question only.
+    // (`Person != null` first: with nobody signed in, `Person == user` must never match a question asked of no account.)
+    allow create where Ask.Person != null && Ask.Person == user;
+    allow create by FeedbackLink where Ask == FeedbackLink.Row;
+    deny create where Problem != null;
+    deny update;
+    deny delete;
+  }
+
+  /// Apply `reply` to its question — checked again against the windows AT THE TIME IT WAS GIVEN, then the app is told.
+  /// Answers whether it was applied.
+  internal bool Apply() {
+    var ask = this.Ask;
+    var rules = FeedbackRules.Now();
+    var at = this.At;
+    FeedbackChange change = FeedbackChange.First;
+    if (ask.AnsweredAt == null) {
+      if (ask.WithdrawnAt != null && ask.WithdrawnAt.Value <= at) {
+        this.Problem = "The question had been withdrawn.";
+        return false;
+      }
+      // The question's own window, from the time the reply was given — guarded by tests/answers.test.osy
+      // `a_question_past_its_days_can_no_longer_be_answered`.
+      if (at > ask.ClosesAt) {
+        this.Problem = "The question had closed.";
+        return false;
+      }
+      ask.AnsweredAt = at;
+      ask.ChangeUntil = at + rules.ChangeFor;
+    } else {
+      if (ask.ChangeUntil != null && at > ask.ChangeUntil.Value) {
+        this.Problem = "The answer could no longer be changed.";
+        return false;
+      }
+      if (ask.Rating == this.Rating && (ask.Comment ?? "") == (this.Comment ?? "")) { return true; }
+      change = FeedbackChange.Changed;
+      ask.ChangedAt = at;
+      ask.Changes = ask.Changes + 1;
+    }
+    ask.Rating = this.Rating;
+    ask.Comment = this.Comment;
+    Log.Debug("Feedback: " + (change == FeedbackChange.First ? "answered" : "changed") + " " + this.Rating.ToString().ToLower()
+      + " for question " + ask.Id.ToString() + ".");
+    Raise(new FeedbackAnswered { Ask = ask, Change = change });
+    return true;
+  }
+}
+
+/// Applies each reply after the commit that wrote it — as the app, so the work's own record can say what was answered.
+public workflow FeedbackReplying {
+  Tracks    = FeedbackReply.State;
+  Autostart = true;
+  Initial   = Waiting;
+
+  state Waiting {
+    Expire { Within = TimeSpan.Zero; Accrues = false; }
+    on Expire {
+      if (this.Item.Apply()) { goto Applied; }
+      goto Refused;
+    }
+  }
+
+  terminal success Applied { }
+  terminal cancel Refused { }
+}
