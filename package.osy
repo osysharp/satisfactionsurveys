@@ -27,8 +27,8 @@
 // Specialised scales — a 0–10 recommendation score, effort, several questions — are not here on purpose: they are
 // add-ons on this core.
 package Osysharp.SatisfactionSurveys {
-  version "1.0.0";
-  minPlatform "0.28.0";
+  version "1.1.0";
+  minPlatform "0.28.1";
   // A product capability: other kits meet it through a bridge that `completes` it, never by using it.
   role        vertical;
   summary     "asking the person a piece of work served how it went — one good-or-bad answer and an optional comment per subject and person (held by the database), answered from a mail link with no account or signed in on the app's page, changeable for a while, applied durably after the commit, and read back as a summary: answered, good, week by week, recent comments.";
@@ -42,7 +42,7 @@ package Osysharp.SatisfactionSurveys {
   // Applying an answer, mailing a question later and the retention sweep are workflows.
   use Osysharp.Workflow;
   // The question goes through the app's mail, in the frame its other mail has.
-  use Osysharp.Mail@0;
+  use Osysharp.Mail@1;
   use Osysharp.EmailTemplates@0;
   // The question, the link page, the results and the settings page — themed by the app.
   use Osysharp.Ui;

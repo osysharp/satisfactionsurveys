@@ -147,7 +147,7 @@ public entity FeedbackAsk {
       return false;
     }
     var said = App.Setting<FeedbackSetup>().Mails.Question(this, this.MailLinks());
-    SendMail(new MailMessage { To = [this.Address], Subject = said.Subject, Html = said.Html, Text = said.Text },
+    OutgoingMail.Send(new MailMessage { To = [this.Address], Subject = said.Subject, Html = said.Html, Text = said.Text },
              "feedback-question-" + this.Id.ToString());
     this.MailedAt = now;
     Log.Debug("Feedback: question " + this.Id.ToString() + " mailed.");
